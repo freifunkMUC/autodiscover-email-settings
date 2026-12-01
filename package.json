@@ -37,7 +37,7 @@
   "dependencies": {
     "@koa/router": "^15.3.1",
     "@koa/send": "^6.0.0",
-    "bootstrap": "^5.3.8",
+    "bootstrap": "^5.3.9",
     "koa": "^3.1.2",
     "nunjucks": "^3.2.4",
     "raw-body": "^4.0.0",
