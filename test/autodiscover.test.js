@@ -141,3 +141,9 @@ test("autodiscover returns error 600 for a POST without an address", async () =>
 	assert.equal(response.Error.ErrorCode, "600");
 	assert.equal(response.Account, undefined);
 });
+
+test("autodiscover accepts whitespace before the XML declaration", async () => {
+	const response = await autodiscover({}, `\r\n ${requestBody("alice@example.org")}`);
+
+	assert.equal(response.User.DisplayName, "alice@example.org");
+});

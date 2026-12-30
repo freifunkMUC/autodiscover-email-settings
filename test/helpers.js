@@ -1,6 +1,6 @@
 "use strict";
 
-const { once } = require("events");
+const { once } = require("node:events");
 const xml2js = require("xml2js");
 const createApp = require("../index.js");
 const loadSettings = require("../settings.js");

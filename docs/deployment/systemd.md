@@ -5,7 +5,7 @@ Without Docker, the service runs on Node.js 22 or later.
 ```sh
 git clone https://github.com/freifunkMUC/autodiscover-email-settings.git /srv/autodiscover
 cd /srv/autodiscover
-git checkout v2.0.0   # or the newest release
+git checkout v2.0.5   # or the newest release
 npm ci --omit=dev
 ```
 

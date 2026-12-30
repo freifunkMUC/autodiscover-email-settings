@@ -20,3 +20,9 @@ test("assets serves the bundled Bootstrap files and nothing else", async () => {
 	assert.equal((await request({}, "/assets/constructor")).status, 404);
 	assert.equal((await request({}, "/assets/..%2Fpackage.json")).status, 404);
 });
+
+test("the favicon is served as an image", async () => {
+	const icon = await request({}, "/favicon.ico");
+	assert.equal(icon.status, 200);
+	assert.match(icon.type, /^image\//);
+});

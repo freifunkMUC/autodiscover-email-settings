@@ -2,7 +2,7 @@
 
 Autodiscover Email Settings is maintained by [Freifunk München](https://ffmuc.net/) at [freifunkMUC/autodiscover-email-settings](https://github.com/freifunkMUC/autodiscover-email-settings). Issues and pull requests are welcome there.
 
-It continues [Monogramm/autodiscover-email-settings](https://github.com/Monogramm/autodiscover-email-settings), which was inspired by [sylvaindumont/autodiscover.xml](https://github.com/sylvaindumont/autodiscover.xml), [johansmitsnl/docker-email-autodiscover](https://github.com/johansmitsnl/docker-email-autodiscover) and [Tiliq/autodiscover.xml](https://github.com/Tiliq/autodiscover.xml). Thanks to [@HLFH](https://github.com/HLFH) for the original nginx and systemd examples.
+It continues [Monogramm/autodiscover-email-settings](https://github.com/Monogramm/autodiscover-email-settings), which was inspired by [sylvaindumont/autodiscover.xml](https://github.com/sylvaindumont/autodiscover.xml), johansmitsnl/docker-email-autodiscover and [Tiliq/autodiscover.xml](https://github.com/Incruises/autodiscover.xml). Thanks to [@HLFH](https://github.com/HLFH) for the original nginx and systemd examples.
 
 It is distributed under the [MIT License](https://github.com/freifunkMUC/autodiscover-email-settings/blob/master/LICENSE).
 

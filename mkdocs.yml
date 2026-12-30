@@ -44,8 +44,9 @@ markdown_extensions:
   - pymdownx.inlinehilite
   - pymdownx.superfences
   # pulls docker-compose.yml into the docs, so the copy people take is the one CI checks
-  - markdown_include.include:
-      base_path: docs
+  - pymdownx.snippets:
+      base_path: [.]
+      check_paths: true
   - toc:
       permalink: " ¶"
 

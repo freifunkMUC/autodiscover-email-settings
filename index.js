@@ -1,7 +1,8 @@
 "use strict";
 
-const path = require("path");
-const crypto = require("crypto");
+const crypto = require("node:crypto");
+const fs = require("node:fs");
+const path = require("node:path");
 const Koa = require("koa");
 const nunjucks = require("nunjucks");
 const { getRawBody } = require("raw-body");
@@ -9,7 +10,6 @@ const xml2js = require("xml2js");
 const Router = require("@koa/router");
 const router = new Router();
 const loadSettings = require("./settings.js");
-const { send } = require("@koa/send");
 
 const LOG_LEVEL = (process.env.LOG_LEVEL || 'info').toLowerCase();
 const LOG_ENABLED = LOG_LEVEL !== 'silent' && LOG_LEVEL !== 'none';
@@ -31,13 +31,6 @@ function log(level, event, details = {}) {
 	} else {
 		console.log(output);
 	}
-}
-
-function buildRequestId() {
-	if (typeof crypto.randomUUID === 'function') {
-		return crypto.randomUUID();
-	}
-	return crypto.randomBytes(16).toString('hex');
 }
 
 const XML_OPTIONS = {
@@ -66,7 +59,8 @@ async function xmlBody(ctx, next) {
 
 	let parsed;
 	try {
-		parsed = await xml2js.parseStringPromise(text, XML_OPTIONS);
+		// The parser rejects whitespace before the XML declaration, which is harmless.
+		parsed = await xml2js.parseStringPromise(text.trimStart(), XML_OPTIONS);
 	} catch (err) {
 		ctx.throw(400, `invalid XML body: ${err.message}`);
 	}
@@ -160,6 +154,17 @@ router.get("/Autodiscover/Autodiscover.xml", autodiscover);
 router.post("/Autodiscover/Autodiscover.xml", autodiscover);
 
 
+// Koa hands the Host header on as sent (GHSA-hmmp-q352-cg4j), so check it before it
+// becomes part of a URL: a name or an IP address, with an optional port.
+const HOST_PATTERN = /^(?:[a-z0-9._-]+|\[[0-9a-f:.]+\])(?::\d{1,5})?$/i;
+
+function requestHost(ctx) {
+	if (!HOST_PATTERN.test(ctx.host)) {
+		ctx.throw(400, "invalid Host header");
+	}
+	return ctx.host;
+}
+
 // Autodiscover v2, queried by Microsoft's cloud account setup for new Outlook
 // (GET /autodiscover/autodiscover.json[/v1.0/<address>]?Protocol=...).
 async function autodiscoverJson(ctx) {
@@ -169,7 +174,7 @@ async function autodiscoverJson(ctx) {
 	const activeSync = ctx.settings.mobilesync.autodiscoverJson && ctx.settings.mobilesync.url;
 
 	if (protocol === "autodiscoverv1") {
-		ctx.body = { Protocol: "AutodiscoverV1", Url: `https://${ctx.host}/autodiscover/autodiscover.xml` };
+		ctx.body = { Protocol: "AutodiscoverV1", Url: `https://${requestHost(ctx)}/autodiscover/autodiscover.xml` };
 	} else if (protocol === "activesync" && activeSync) {
 		ctx.body = { Protocol: "ActiveSync", Url: activeSync };
 	} else {
@@ -293,24 +298,30 @@ router.get("/", async (ctx) => {
 	await ctx.render('index.html', Object.assign({}, ctx.settings, { profile: hasProfile(ctx.settings) }));
 });
 
-// Bootstrap for the support page, served from node_modules so that visitors do not
-// load it from a third-party CDN
+// Static files, read once at startup. Bootstrap comes from node_modules so that visitors
+// do not load it from a third-party CDN.
 const BOOTSTRAP_DIST = path.join(path.dirname(require.resolve("bootstrap/package.json")), "dist");
 const ASSETS = {
-	"bootstrap.min.css": "css/bootstrap.min.css",
-	"bootstrap.min.js": "js/bootstrap.min.js"
+	"bootstrap.min.css": fs.readFileSync(path.join(BOOTSTRAP_DIST, "css", "bootstrap.min.css")),
+	"bootstrap.min.js": fs.readFileSync(path.join(BOOTSTRAP_DIST, "js", "bootstrap.min.js"))
 };
+const FAVICON = fs.readFileSync(path.join(__dirname, "views", "favicon.ico"));
 
-router.get("/assets/:file", async (ctx) => {
-	if (Object.hasOwn(ASSETS, ctx.params.file)) {
-		await send(ctx, ASSETS[ctx.params.file], { root: BOOTSTRAP_DIST, maxage: 24 * 60 * 60 * 1000 });
+function sendAsset(ctx, name, content) {
+	ctx.type = path.extname(name);
+	ctx.set("Cache-Control", "max-age=86400");
+	ctx.body = content;
+}
+
+router.get("/assets/:file", (ctx) => {
+	const { file } = ctx.params;
+	if (Object.hasOwn(ASSETS, file)) {
+		sendAsset(ctx, file, ASSETS[file]);
 	}
 });
 
-router.get("/favicon.ico", async (ctx) => {
-	// Serve static favicon from views directory
-	ctx.type = 'image/x-icon';
-	await send(ctx, 'favicon.ico', { root: path.join(__dirname, 'views') });
+router.get("/favicon.ico", (ctx) => {
+	sendAsset(ctx, "favicon.ico", FAVICON);
 });
 
 // Autoescaping keeps request values, such as the address, from adding markup.
@@ -329,7 +340,7 @@ function createApp(settings) {
 
 	app.use(async (ctx, next) => {
 		const incomingRequestId = ctx.get('x-request-id');
-		const requestId = incomingRequestId || buildRequestId();
+		const requestId = incomingRequestId || crypto.randomUUID();
 		ctx.state.requestId = requestId;
 		ctx.set('X-Request-Id', requestId);
 		await next();
