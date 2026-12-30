@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <meta name="description" content="{{info.name}} Email Settings">
     <meta name="author" content="{{info.name}}">
 
     <title>{{info.name}}</title>
 
-    <link rel="shortcut icon" href="favicon.ico" />
+    <link rel="icon" href="favicon.ico" />
 
     <!-- Bootstrap core CSS -->
     <link rel="stylesheet" href="assets/bootstrap.min.css">
@@ -19,10 +19,6 @@
         :root {
             --input-padding-x: .75rem;
             --input-padding-y: .75rem;
-        }
-
-        html {
-            scroll-behavior: smooth;
         }
 
         body {
@@ -60,13 +56,8 @@
             border-top: 1px solid rgba(255, 255, 255, 0.13);
         }
 
-        .dark .text-dark {
-            color: #fff !important;
-        }
-
-        .dark a.text-dark:focus,
-        .dark a.text-dark:hover {
-            color: #fff !important;
+        .dark .text-body-secondary {
+            color: rgba(255, 255, 255, 0.75) !important;
         }
 
         svg.theme-switch {
@@ -116,22 +107,6 @@
             transition: all .1s ease-in-out;
         }
 
-        .form-label-group input::-webkit-input-placeholder {
-            color: transparent;
-        }
-
-        .form-label-group input:-ms-input-placeholder {
-            color: transparent;
-        }
-
-        .form-label-group input::-ms-input-placeholder {
-            color: transparent;
-        }
-
-        .form-label-group input::-moz-placeholder {
-            color: transparent;
-        }
-
         .form-label-group input::placeholder {
             color: transparent;
         }
@@ -168,40 +143,23 @@
     </style>
 
     <script>
-        function fallbackCopyTextToClipboard(text) {
-            var textArea = document.createElement("textarea");
-            textArea.value = text;
-            document.body.appendChild(textArea);
-            textArea.focus();
-            textArea.select();
-
-            try {
-                var successful = document.execCommand('copy');
-                var msg = successful ? 'successful' : 'unsuccessful';
-                console.log('Fallback: Copying text command was ' + msg);
-            } catch (err) {
-                console.error('Fallback: Oops, unable to copy', err);
-            }
-
-            document.body.removeChild(textArea);
-        }
-        function copyTextToClipboard(text) {
-            if (!navigator.clipboard) {
-                fallbackCopyTextToClipboard(text);
-                return;
-            }
-            navigator.clipboard.writeText(text).then(function () {
-                console.log('Async: Copying to clipboard was successful!');
-            }, function (err) {
-                console.error('Async: Could not copy text: ', err);
-            });
+        // Without a secure context there is no clipboard API, so select the text for Ctrl+C
+        function selectText(element) {
+            window.getSelection().selectAllChildren(element);
         }
 
         function copy(domId) {
-            let dom = document.getElementById(domId);
-            if (dom) {
-                copyTextToClipboard(dom.innerText);
+            const dom = document.getElementById(domId);
+            if (!dom) {
+                return;
             }
+            if (!navigator.clipboard) {
+                selectText(dom);
+                return;
+            }
+            navigator.clipboard.writeText(dom.innerText).catch(function () {
+                selectText(dom);
+            });
         }
 
         function getCookie(cname) {
@@ -225,7 +183,7 @@
             const defaultDuration = 1000 * 60 * 60 * 24 * 31;
             const expiry = new Date(Date.now() + defaultDuration);
             const mainThemeCookie = "main_theme";
-            document.cookie = mainThemeCookie + '=' + theme + '; expires=' + expiry.toGMTString();
+            document.cookie = mainThemeCookie + '=' + theme + '; expires=' + expiry.toUTCString();
             document.getElementById('body').className = theme;
         }
 
@@ -246,7 +204,7 @@
 </head>
 
 <body id="body" data-bs-spy="scroll" data-bs-target="#navbar-main" class="light">
-    <nav id="navbar-main" class="navbar navbar-expand-md navbar-dark bg-dark fixed-top">
+    <nav id="navbar-main" class="navbar navbar-expand-md bg-dark fixed-top" data-bs-theme="dark">
         <div class="container-fluid">
             <a class="navbar-brand" href="#">{{info.name}}</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarsDefault"
@@ -268,21 +226,20 @@
                 </ul>
 
                 <div class="mt-2 mt-md-0 align-items-center">
-                    <a class="text-muted" href="#" onclick="switchTheme();">
+                    <button type="button" class="btn btn-link p-0" aria-label="Switch theme" onclick="switchTheme();">
                         <svg xmlns="http://www.w3.org/2000/svg" class="theme-switch" width="30" height="30"
-                            stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="mx-3" role="img"
-                            viewBox="0 0 24 24" focusable="false">
-                            <title>Switch theme</title>
+                            stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"
+                            viewBox="0 0 24 24">
                             <circle cx="12.5" cy="12.5" r="10"></circle>
                             <circle cx="5" cy="12.5" r="10" class="shadow"></circle>
                         </svg>
-                    </a>
+                    </button>
                 </div>
             </div>
         </div>
     </nav>
 
-    <main role="main">
+    <main>
         <div class="jumbotron">
             <div class="container">
                 <h1 class="display-4">{{info.name}} generic settings</h1>
@@ -292,7 +249,7 @@
                     capabilities for Thunderbird, and Configuration Profiles for iOS/Apple Mail.
                 </p>
                 <p><a class="btn btn-primary btn-lg" href="https://github.com/freifunkMUC/autodiscover-email-settings"
-                        target="_blank" role="button">Learn more &raquo</a></p>
+                        target="_blank" role="button">Learn more &raquo;</a></p>
             </div>
         </div>
 
@@ -498,7 +455,7 @@
     </main>
 
     <footer class="container">
-        <p class="mt-5 mb-3 text-muted text-center">&copy; {{info.name}}</p>
+        <p class="mt-5 mb-3 text-body-secondary text-center">&copy; {{info.name}}</p>
     </footer>
 
     <!-- Bootstrap core JavaScript ================================================== -->

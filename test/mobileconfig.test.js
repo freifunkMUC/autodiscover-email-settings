@@ -63,3 +63,11 @@ test("no profile is offered when it would contain neither mail nor LDAP", async 
 	assert.equal((await request(env, "/email.mobileconfig?email=alice%40example.com")).status, 404);
 	assert.doesNotMatch((await request(env, "/")).body, /email\.mobileconfig/);
 });
+
+test("every PayloadVersion is the integer 1", async () => {
+	const env = { DOMAIN: "example.com", LDAP_HOST: "ldap.example.com" };
+	const { body } = await request(env, "/email.mobileconfig?email=alice@example.com");
+
+	const versions = [...body.matchAll(/<key>PayloadVersion<\/key>\s*(<[^/]+\/\w+>)/g)].map((match) => match[1]);
+	assert.deepEqual(versions, Array(3).fill("<integer>1</integer>"));
+});
