@@ -33,4 +33,4 @@ jobs:
       - name: Build docs
         run: |
           pip install -r requirements-docs.txt
-          mkdocs build --strict
+          zensical build --strict --clean
