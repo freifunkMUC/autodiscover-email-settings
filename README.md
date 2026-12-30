@@ -50,12 +50,12 @@ npx playwright install chromium   # once
 npm run screenshots               # writes docs/screenshots/
 ```
 
-The documentation is built with [MkDocs](https://www.mkdocs.org/) from `docs/`:
+The documentation is built with [Zensical](https://zensical.org/) from `docs/`:
 
 ```sh
 python3 -m venv .venv
 .venv/bin/pip install -r requirements-docs.txt
-.venv/bin/mkdocs serve
+.venv/bin/zensical serve
 ```
 
 ## License
